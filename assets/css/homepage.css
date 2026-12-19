@@ -80,13 +80,18 @@ body.homepage-enabled .homepage-next {
 body.homepage-enabled .homepage-next:hover { color: var(--homepage-accent); }
 body.homepage-enabled .homepage-note-text {
   margin: 0 0 20px;
+  padding-inline-end: 16px; /* Leave room even for overlay scrollbars on macOS. */
+  font: inherit;
   font-size: 17px;
   line-height: 1.95;
   height: 13.65em; /* Reserve seven lines so rotating notes do not shift Running. */
   overflow-y: auto;
+  white-space: pre-line;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--homepage-muted) transparent;
 }
 body.homepage-enabled .homepage-note-source { font-variant-numeric: tabular-nums; }
 body.homepage-enabled .homepage-running { padding-top: 30px; border-top: 1px solid var(--homepage-border); }

@@ -66,3 +66,23 @@ test('Hugo ignores leading spacing without changing note text, timestamps or ord
     }
   } finally { await f.clean(); }
 });
+
+test('homepage card text retains authored line breaks and paragraphs without changing compact text', async () => {
+  const f = await fixture();
+  try {
+    await f.write('### 15:46\n\n第一行。' + '\\' + '\n第二行。\n第三行。\n\n新段落有 **重点** 和 &lt;标签&gt;。\n');
+    await copyFile(path.join(repository, 'layouts/partials/homepage/notes.html'), path.join(f.root, 'layouts/partials/homepage/notes.html'));
+    await writeFile(path.join(f.root, 'layouts/index.html'), '{{ partial "homepage/notes.html" (partial "homepage/note-items.html" .) }}');
+    const config = path.join(f.root, 'hugo.toml');
+    await writeFile(config, (await readFile(config, 'utf8')).replace('["JSON"]', '["HTML", "JSON"]'));
+    const result = spawnSync(process.env.HUGO_BIN || 'hugo', ['--quiet', '--minify'], { cwd: f.root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.error?.message || result.stderr);
+    const html = await readFile(path.join(f.root, 'public/index.html'), 'utf8');
+    const rendered = html.match(/<pre[^>]*id="?homepage-crazy-talk"?[^>]*>([^]*?)<\/pre>/)?.[1];
+    assert.equal(rendered, '第一行。\n第二行。\n第三行。\n\n新段落有 重点 和 &lt;标签&gt;。');
+    const rotating = html.match(/data-text="([^"]*)"/)?.[1];
+    assert.equal(rotating?.replace(/&#10;/g, '\n'), rendered.replaceAll("&lt;", "<").replaceAll("&gt;", ">"));
+    const [note] = JSON.parse(await readFile(path.join(f.root, 'public/index.json'), 'utf8'));
+    assert.equal(note.text, '第一行。 第二行。 第三行。 新段落有 重点 和 <标签>。');
+  } finally { await f.clean(); }
+});

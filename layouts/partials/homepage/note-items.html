@@ -8,9 +8,12 @@
 		{{ $entry := . | strings.TrimSpace }}
 		{{ if ne $entry "" }}
 			{{ $time := index (split $entry "\n") 0 | strings.TrimSpace }}
-			{{ $text := replaceRE "(?s)^[^\n]+\n+" "" $entry | markdownify | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace }}
+			{{ $html := replaceRE "(?s)^[^\n]+\n+" "" $entry | markdownify }}
+			{{ $text := $html | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace }}
+			{{/* Keep line breaks as entities until after plainify, which can collapse whitespace. */}}
+			{{ $cardText := $html | replaceRE `(?i)</(?:p|blockquote|h[1-6])>[ \t]*\n?` "&#10;&#10;" | replaceRE `(?i)<br[ \t]*/?>[ \t]*\n?` "&#10;" | replaceRE "\n" "&#10;" | plainify | htmlUnescape | replaceRE "[ \t]+" " " | replaceRE "\n{3,}" "\n\n" | strings.TrimSpace }}
 			{{ if ne $text "" }}
-				{{ $items = $items | append (dict "text" $text "title" (printf "%s %s" $page.Title $time) "date" ($page.Date.Format "2006-01-02") "url" $page.RelPermalink "sourceRank" $pageRank) }}
+				{{ $items = $items | append (dict "text" $text "cardText" $cardText "title" (printf "%s %s" $page.Title $time) "date" ($page.Date.Format "2006-01-02") "url" $page.RelPermalink "sourceRank" $pageRank) }}
 			{{ end }}
 		{{ end }}
 	{{ end }}
