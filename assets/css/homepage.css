@@ -80,6 +80,8 @@ body.homepage-enabled .homepage-next {
 body.homepage-enabled .homepage-next:hover { color: var(--homepage-accent); }
 body.homepage-enabled .homepage-note-text {
   margin: 0 0 20px;
+  background: transparent; /* This preformatted note is prose, not a code panel. */
+  padding: 0;
   padding-inline-end: 16px; /* Leave room even for overlay scrollbars on macOS. */
   font: inherit;
   font-size: 17px;
